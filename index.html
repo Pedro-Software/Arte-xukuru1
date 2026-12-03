@@ -402,11 +402,11 @@
             </button>
 
             <p class="cart-disclaimer-note">
-              Frete não calculado. Nenhuma cobrança será realizada.
+              Nenhuma cobrança será realizada.
             </p>
 
-            <div class="cart-cep-block">
-              <label for="cart-cep-input" class="cart-cep-title">CEP para consultar a cotação</label>
+            <form class="cart-cep-block" id="cart-shipping-form" hidden>
+              <label for="cart-cep-input" class="cart-cep-title">CEP de destino</label>
               <input
                 type="text"
                 id="cart-cep-input"
@@ -417,13 +417,14 @@
                 inputmode="numeric"
                 aria-describedby="cart-cep-help cart-cep-status-msg"
               />
-              <p class="cart-cep-caption" id="cart-cep-help">Informe 8 dígitos. A cotação de frete está indisponível.</p>
+              <p class="cart-cep-caption" id="cart-cep-help">Informe os 8 dígitos do CEP.</p>
 
-              <button type="button" id="btn-verify-cep-format" class="btn-verify-cep">
-                Verificar formato do CEP
+              <button type="submit" id="btn-quote-shipping" class="btn-quote-shipping">
+                Calcular frete
               </button>
               <div id="cart-cep-status-msg" class="cart-cep-status" role="status" aria-live="polite" aria-atomic="true"></div>
-            </div>
+              <ul class="cart-shipping-options" id="cart-shipping-options" aria-label="Opções de frete"></ul>
+            </form>
 
             <button type="button" class="cart-clear-all-btn" id="btn-cart-clear-all">
               Limpar carrinho

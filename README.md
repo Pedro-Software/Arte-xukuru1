@@ -1,4 +1,4 @@
-﻿# Arte Xukuru do Ororubá
+# Arte Xukuru do Ororubá
 
 Vitrine demonstrativa com catálogo carregado do Supabase e painel administrativo em `/admin.html`. As informações e fotos que ainda aguardam autorização ficam como rascunho. A identidade visual existente, com verde, terracota, ocre e bege, foi preservada.
 
@@ -19,6 +19,50 @@ npm run preview
 A URL e a publishable key do projeto ficam em `assets/js/lib/supabasePublicConfig.js`, incluído no GitHub e no build. O Live Server também pode abrir `index.html` e `admin.html`; nesse caso, a biblioteca Supabase é carregada pelo import map. Para usar outro projeto com Vite, defina o par `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` em `.env.local` ou nas variáveis da Vercel e gere um novo build. O arquivo `.env.local` não é enviado ao GitHub.
 
 O painel exige conta criada em Authentication e papel ativo na tabela `admin_users`. Veja o [guia de configuração do Supabase](docs/SUPABASE_SETUP.md) e o [guia do painel](docs/PAINEL_ADMIN.md).
+
+## Cotação de frete pela SuperFrete
+
+A sacola consulta a função da Vercel em /api/shipping-quote para cotar PAC e SEDEX. Os testes automatizados usam respostas simuladas e podem ser executados com npm run test. Para testar a API real, use vercel dev ou um deployment de Preview.
+
+Configure no servidor as variáveis abaixo, sem prefixo VITE_.
+
+| Variável | Conteúdo |
+| --- | --- |
+| SUPERFRETE_ENVIRONMENT | sandbox (padrão) ou production |
+| SUPERFRETE_TOKEN | Chave gerada no painel do ambiente correspondente |
+| SHIPPING_CONTACT_EMAIL | E-mail do responsável técnico |
+| SHIPPING_ORIGIN_CEP | CEP de origem. Padrão informado pelo projeto, 55200970 |
+| SHIPPING_PACKING_JSON | Cadastro de produtos e caixas no formato abaixo |
+
+O exemplo usa medidas fictícias. Os produtos são identificados pelo UUID do catálogo. Informe peso em gramas e medidas em milímetros na ordem comprimento, largura e altura, incluindo a proteção individual.
+
+```json
+{
+  "products": {
+    "00000000-0000-4000-8000-000000000001": {
+      "sizeMm": [130, 110, 40],
+      "weightG": 300,
+      "shipsAlone": true
+    }
+  },
+  "boxes": [
+    {
+      "insideMm": [140, 120, 85],
+      "outsideMm": [155, 135, 95],
+      "tareG": 80,
+      "maxGrossG": 800
+    }
+  ]
+}
+```
+
+O cálculo mantém a orientação informada e agrupa itens por empilhamento. shipsAlone indica uma peça que precisa viajar sozinha. A tara inclui a caixa vazia e os materiais comuns de embalagem. A cotação soma os preços de todos os volumes por serviço e usa o maior prazo retornado. A consulta aceita até 50 itens e 10 volumes.
+
+A sacola identifica respostas do sandbox como simulações. O prazo exibido corresponde ao transporte após a postagem. O prazo de preparo aguarda confirmação da equipe.
+
+Antes da ativação, confirmar medidas, pesos, regras de empilhamento, CEP e ponto de postagem. Conferir também seguro e serviços adicionais configurados na conta, que podem influenciar os preços. O acesso ao sandbox, as credenciais e a validação com a API real estão pendentes.
+
+Referências oficiais da SuperFrete para [configuração](https://developers.superfrete.com/guias/primeiros-passos) e [cotação](https://developers.superfrete.com/referencia/md/calculateShipping.md).
 
 ## Dados e segurança
 

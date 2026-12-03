@@ -6,9 +6,11 @@ import { openAccessibleDialog, closeAccessibleDialog, retainCartFocus, announce 
 
 import { fetchPublicCatalog } from './services/products.js';
 import { fetchPublishedCMS, applyPublishedCMS } from './services/cms.js';
+import { bindCartShipping } from './services/cartShipping.js';
 
 let XUKURU_PRODUCTS = [];
 let XUKURU_CATEGORIES = [];
+let syncCartShipping;
 
 // ============================================================
 // ESTADO GLOBAL DA APLICAÇÃO
@@ -46,14 +48,6 @@ const Utils = {
 
   formatCurrency(val) {
     return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(val);
-  },
-
-  formatCEP(val) {
-    const clean = val.replace(/\D/g, '').substring(0, 8);
-    if (clean.length > 5) {
-      return clean.slice(0, 5) + '-' + clean.slice(5);
-    }
-    return clean;
   },
 
   // Retorna o SVG de imagem pendente com montanhas e sol idêntico à foto
@@ -342,6 +336,7 @@ const UI = {
 
     if (!list) return;
 
+    syncCartShipping?.();
     const totalQty = AppState.cartCount;
     const totalVal = AppState.cartTotal;
 
@@ -825,35 +820,7 @@ async function initApp() {
     });
   }
 
-  const cepInput = document.getElementById('cart-cep-input');
-  const btnVerifyCep = document.getElementById('btn-verify-cep-format');
-  const cepStatus = document.getElementById('cart-cep-status-msg');
-
-  if (cepInput) {
-    cepInput.addEventListener('input', () => {
-      cepInput.value = Utils.formatCEP(cepInput.value);
-      cepInput.removeAttribute('aria-invalid');
-      if (cepStatus) cepStatus.textContent = '';
-    });
-  }
-
-  if (btnVerifyCep && cepInput && cepStatus) {
-    btnVerifyCep.addEventListener('click', () => {
-      const clean = cepInput.value.replace(/\D/g, '');
-      cepStatus.style.display = 'block';
-
-      if (clean.length === 8) {
-        cepInput.setAttribute('aria-invalid', 'false');
-        cepStatus.className = 'cart-cep-status success';
-        cepStatus.textContent = '✓ Formato de CEP válido (' + Utils.formatCEP(clean) + '). Cotação de frete indisponível.';
-      } else {
-        cepInput.setAttribute('aria-invalid', 'true');
-        cepStatus.className = 'cart-cep-status error';
-        cepStatus.textContent = 'Informe um CEP válido com 8 dígitos (ex: 55200-000).';
-        cepInput.focus();
-      }
-    });
-  }
+  syncCartShipping = bindCartShipping(() => AppState.cart, Utils.formatCurrency);
 
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const navLinks = document.getElementById('nav-links');
