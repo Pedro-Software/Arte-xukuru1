@@ -67,7 +67,7 @@ h1, h2, h3, .hero-title, .section-title, .purpose-title, .cart-page-title {
 }
 
 .image-pending-placeholder {
-  min-height: 180px;
+  min-height: inherit;
   display: grid;
   place-items: center;
   padding: 18px;
@@ -1887,6 +1887,8 @@ button {
   height: 420px;
   object-fit: cover;
 }
+
+.story-image-wrap .image-pending-placeholder { min-height: 420px; }
 
 .story-content :is(h2,h3) {
   font-size: 2rem;

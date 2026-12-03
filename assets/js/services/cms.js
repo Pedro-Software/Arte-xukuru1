@@ -1,14 +1,25 @@
-import { resolveLocalImage } from './localImages.js';
 import { requireSupabase, supabaseConfig } from '../lib/supabaseClient.js';
 
-export function isApprovedMediaUrl(value) {
-  if (!supabaseConfig.configured) return false;
+function resolvePublishedMediaUrl(value) {
+  if (!supabaseConfig.configured || typeof value !== 'string' || !value.trim()) return '';
   try {
     const project = new URL(supabaseConfig.url);
     const image = new URL(value, project.origin);
     return image.protocol === 'https:' && image.origin === project.origin &&
-      /^\/storage\/v1\/object\/public\/xukuru-public\//.test(image.pathname);
-  } catch { return false; }
+      /^\/storage\/v1\/object\/public\/xukuru-public\/.+/.test(image.pathname) ? image.href : '';
+  } catch { return ''; }
+}
+
+export function isApprovedMediaUrl(value) {
+  return Boolean(resolvePublishedMediaUrl(value));
+}
+
+function showPublishedSectionImage(node, value) {
+  const url = resolvePublishedMediaUrl(value);
+  if (!url) return;
+  node.src = url;
+  node.hidden = false;
+  node.parentElement?.querySelector('.image-pending-placeholder')?.setAttribute('hidden', '');
 }
 
 export async function fetchPublishedCMS() {
@@ -48,10 +59,7 @@ export function applyPublishedCMS({ sections = [], settings = [] }) {
       if (!nodes.length || typeof value !== 'string') continue;
       for (const node of nodes) {
         if (/\.(image|image_url)$/.test(key)) {
-          if (resolveLocalImage(value)) {
-            node.setAttribute('src', resolveLocalImage(value)); node.hidden = false;
-            node.parentElement?.querySelector('.image-pending-placeholder')?.setAttribute('hidden', '');
-          }
+          showPublishedSectionImage(node, value);
         } else if (/\.(href|url)$/.test(key)) {
           try { const url = new URL(value, window.location.origin); if (['https:','mailto:'].includes(url.protocol)) node.setAttribute('href', value); } catch { /* mantém destino anterior */ }
         } else node.textContent = value;
@@ -74,15 +82,12 @@ export function applyPublishedCMS({ sections = [], settings = [] }) {
     const images = section.published_content?.images || {};
     for (const [key, value] of Object.entries(images)) {
       const node = document.querySelector(`[data-cms-image-key="${CSS.escape(key)}"]`);
-      if (!node || typeof value !== 'string' || !resolveLocalImage(value)) continue;
-      node.setAttribute('src', resolveLocalImage(value));
-      node.hidden = false;
-      node.parentElement?.querySelector('.image-pending-placeholder')?.setAttribute('hidden', '');
+      if (node) showPublishedSectionImage(node, value);
     }
     const imageAlt = section.published_content?.image_alt || {};
     for (const [key, value] of Object.entries(imageAlt)) {
       const node = document.querySelector(`[data-cms-image-key="${CSS.escape(key)}"]`);
-      if (node && typeof value === 'string' && resolveLocalImage(images[key] || fields[key])) node.setAttribute('alt', value.slice(0, 300));
+      if (node && !node.hidden && typeof value === 'string') node.setAttribute('alt', value.slice(0, 300));
     }
     const layout = section.published_style?.layout;
     if (layout && /^[a-z0-9-]+$/.test(layout)) {
@@ -130,12 +135,14 @@ export function applyPublishedCMS({ sections = [], settings = [] }) {
         if (node && typeof value === 'string') node.textContent = value;
       }
       const logo = document.querySelector('[data-cms-setting="identity.logo_url"]');
-      if (logo && typeof setting.published_value?.logo_url === 'string' && resolveLocalImage(setting.published_value.logo_url)) {
-        logo.src = resolveLocalImage(setting.published_value.logo_url); logo.alt = setting.published_value.name ? `Marca ${setting.published_value.name}` : 'Marca da vitrine'; logo.hidden = false;
+      const logoUrl = resolvePublishedMediaUrl(setting.published_value?.logo_url);
+      if (logo && logoUrl) {
+        logo.src = logoUrl; logo.alt = setting.published_value.name ? `Marca ${setting.published_value.name}` : 'Marca da vitrine'; logo.hidden = false;
       }
       const favicon = document.querySelector('link[rel="icon"]');
-      if (favicon && typeof setting.published_value?.favicon_url === 'string' && resolveLocalImage(setting.published_value.favicon_url)) {
-        favicon.href = resolveLocalImage(setting.published_value.favicon_url); favicon.type = 'image/jpeg';
+      const faviconUrl = resolvePublishedMediaUrl(setting.published_value?.favicon_url);
+      if (favicon && faviconUrl) {
+        favicon.href = faviconUrl; favicon.removeAttribute('type');
       }
     }
     if (setting.key === 'contacts') {

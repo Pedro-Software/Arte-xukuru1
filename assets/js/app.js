@@ -1,4 +1,3 @@
-import { resolveLocalImage } from './services/localImages.js';
 import { openAccessibleDialog, closeAccessibleDialog, retainCartFocus, announce } from './services/accessibility.js';
 /* ==========================================================================
    ARTE XUKURU DO ORORUBÁ - APLICAÇÃO JAVASCRIPT PRINCIPAL
@@ -43,10 +42,6 @@ const AppState = {
 const Utils = {
   escapeHtml(value) {
     return String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
-  },
-
-  safeImageUrl(value) {
-    return resolveLocalImage(value);
   },
 
   formatCurrency(val) {
@@ -300,7 +295,7 @@ const UI = {
             <span class="product-tag badge-referencia">Produto</span>
             ${badgeFeaturedHtml}
           </div>
-          ${Utils.safeImageUrl(p.image) ? `<img class="catalog-card-image" src="${e(Utils.safeImageUrl(p.image))}" alt="${e(p.imageAlt || p.title)}" loading="lazy" />` : Utils.getPendingPhotoSVG('catalog')}
+          ${p.image ? `<img class="catalog-card-image" src="${e(p.image)}" alt="${e(p.imageAlt || p.title)}" loading="lazy" />` : Utils.getPendingPhotoSVG('catalog')}
         </div>
 
         <!-- Conteúdo do Card -->
@@ -391,7 +386,7 @@ const UI = {
         <article class="cart-item-row" data-cart-item="${e(item.id)}" role="listitem">
           <div class="cart-item-photo-wrapper">
             <div class="cart-item-photo-frame">
-              ${Utils.safeImageUrl(item.image) ? `<img src="${e(Utils.safeImageUrl(item.image))}" alt="${e(item.imageAlt || item.title)}" loading="lazy" />` : Utils.getPendingPhotoSVG('cart')}
+              ${item.image ? `<img src="${e(item.image)}" alt="${e(item.imageAlt || item.title)}" loading="lazy" />` : Utils.getPendingPhotoSVG('cart')}
             </div>
             <div class="cart-item-photo-caption">
               Foto do produto
@@ -483,13 +478,13 @@ const UI = {
     if (!modal || !content) return;
 
     const e = Utils.escapeHtml;
-    const gallery = (p.gallery || []).filter(Utils.safeImageUrl).map((url, index) => `<img src="${e(Utils.safeImageUrl(url))}" alt="${e(p.title)} — imagem ${index + 1}" loading="lazy" />`).join('');
+    const gallery = p.gallery.map((url, index) => `<img src="${e(url)}" alt="${e(p.title)} — imagem ${index + 1}" loading="lazy" />`).join('');
     content.innerHTML = `
       <button class="modal-close-btn" id="modal-close-btn" aria-label="Fechar detalhes">✕</button>
       <div class="product-modal-grid">
         <div class="modal-gallery">
           <div class="modal-main-image">
-            ${Utils.safeImageUrl(p.image) ? `<img src="${e(Utils.safeImageUrl(p.image))}" alt="${e(p.imageAlt || p.title)}" />` : Utils.getPendingPhotoSVG('catalog')}
+            ${p.image ? `<img src="${e(p.image)}" alt="${e(p.imageAlt || p.title)}" />` : Utils.getPendingPhotoSVG('catalog')}
           </div>
           ${gallery ? `<div class="modal-thumbnail-gallery">${gallery}</div>` : ''}
         </div>

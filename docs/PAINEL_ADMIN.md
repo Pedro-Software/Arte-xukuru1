@@ -19,7 +19,7 @@ Na tela **Produtos**, o botão **Selecionar fotos em lote** abre o seletor de ar
 
 Em **Produtos**, use busca, filtro de status, ordenação e paginação. O formulário permite criar/editar dados do catálogo, preço indicativo, estoque, categoria, textos, destaque e autorização. A prévia do cartão é local ao painel. Salve primeiro um novo registro para liberar upload de fotos; imagens aceitas são JPEG, PNG e WebP, até 5 MB.
 
-Uploads de produto começam no bucket privado. Na galeria do produto, marque a capa ou remova uma imagem; o arquivo só é apagado sem vínculos. Publicar um produto aprovado transfere suas imagens do bucket privado ao público, registra o estado aprovado e retira arquivos privados. O catálogo público consulta os UUIDs do Supabase, não usa o `data.js` como fonte em produção.
+Uploads de produto começam no bucket privado. Na galeria do produto, marque a capa ou remova uma imagem; o arquivo só é apagado sem vínculos. Publicar um produto aprovado transfere suas imagens do bucket privado ao público, registra o estado aprovado e retira arquivos privados. O catálogo exibe a capa publicada no CMS ou a primeira foto publicada na ordem da galeria. Produtos sem fotos publicadas mostram “Fotografia pendente”. As fotos de `imgs/` ficam disponíveis para importação e ficam fora do build de produção.
 
 Em **Categorias**, admins podem criar/editar/ativar/desativar. A remoção é recusada quando existe produto relacionado.
 
