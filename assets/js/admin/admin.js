@@ -19,7 +19,6 @@ const rows = async (table, columns='*') => { const r=await requireSupabase().fro
 function renderLogin(message='', reset=false) {
  root.innerHTML=`<main class="admin-login-wrap">
   <section class="login-visual" aria-label="Arte Xukuru do Ororubá">
-   <div class="login-visual-image" role="img" aria-label="Composição de artesanato diante de uma paisagem ao entardecer"></div>
    <div class="login-visual-shape login-visual-shape-one" aria-hidden="true"></div>
    <div class="login-visual-shape login-visual-shape-two" aria-hidden="true"></div>
    <a class="login-brand login-brand-visual" href="./" aria-label="Arte Xukuru do Ororubá, voltar ao site">

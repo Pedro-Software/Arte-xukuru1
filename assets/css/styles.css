@@ -67,7 +67,7 @@ h1, h2, h3, .hero-title, .section-title, .purpose-title, .cart-page-title {
 }
 
 .image-pending-placeholder {
-  min-height: 180px;
+  min-height: inherit;
   display: grid;
   place-items: center;
   padding: 18px;
@@ -1680,7 +1680,7 @@ button {
   margin-bottom: 0.85rem;
 }
 
-.btn-verify-cep {
+.btn-quote-shipping {
   width: 100%;
   border: 1.5px solid #1F3E2B;
   background: transparent;
@@ -1693,8 +1693,27 @@ button {
   transition: all 0.2s;
 }
 
-.btn-verify-cep:hover {
+.btn-quote-shipping:hover {
   background-color: rgba(31, 62, 43, 0.06);
+}
+
+.btn-quote-shipping:disabled {
+  opacity: 0.65;
+  cursor: wait;
+}
+
+.cart-shipping-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.cart-shipping-options li {
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #ECE6DC;
+  font-size: 0.85rem;
 }
 
 .cart-cep-status {
@@ -1705,10 +1724,9 @@ button {
   line-height: 1.3;
 }
 
-.cart-cep-status.success {
-  background-color: #EBF5EE;
-  color: #1F3E2B;
-  border: 1px solid #C2E2CD;
+.cart-cep-status:empty {
+  margin: 0;
+  padding: 0;
 }
 
 .cart-cep-status.error {
@@ -1887,6 +1905,8 @@ button {
   height: 420px;
   object-fit: cover;
 }
+
+.story-image-wrap .image-pending-placeholder { min-height: 420px; }
 
 .story-content :is(h2,h3) {
   font-size: 2rem;
