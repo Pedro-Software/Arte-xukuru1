@@ -24,6 +24,68 @@
   <a class="skip-link" id="skip-content" href="#page-home">Pular para o conteúdo</a>
   <div id="accessibility-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
 
+  <!-- Preferências disponíveis em todas as páginas, sem sair do conteúdo. -->
+  <div class="accessibility-widget" id="accessibility-widget">
+    <button type="button" class="accessibility-launcher" id="accessibility-toggle" aria-label="Abrir opções de acessibilidade" aria-expanded="false" aria-controls="accessibility-panel" aria-haspopup="dialog">
+      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true" focusable="false">
+        <circle cx="16" cy="16" r="14" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="16" cy="8.5" r="2.5" fill="currentColor"/>
+        <path d="m7.5 13 8.5 2 8.5-2M16 15v6m0-3-4.5 8m4.5-8 4.5 8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="accessibility-launcher-label" aria-hidden="true">Acessibilidade</span>
+      <span class="accessibility-active-dot" id="accessibility-active-dot" hidden aria-hidden="true"></span>
+    </button>
+
+    <section class="accessibility-panel" id="accessibility-panel" role="dialog" aria-labelledby="accessibility-title" aria-describedby="accessibility-description" hidden>
+      <div class="accessibility-panel-header">
+        <div>
+          <span class="accessibility-eyebrow">Navegue do seu jeito</span>
+          <h2 id="accessibility-title">Acessibilidade</h2>
+        </div>
+        <button type="button" class="accessibility-close" id="accessibility-close" aria-label="Fechar opções de acessibilidade">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </div>
+      <div class="accessibility-panel-body">
+        <p id="accessibility-description">Ajuste a leitura para ficar melhor para você.</p>
+        <div class="accessibility-text-size" role="group" aria-labelledby="accessibility-text-label">
+          <div class="accessibility-text-heading">
+            <span id="accessibility-text-label">Tamanho do texto</span>
+            <output id="accessibility-text-value" aria-label="Tamanho atual do texto">100%</output>
+          </div>
+          <div class="accessibility-stepper">
+            <button type="button" id="accessibility-text-decrease" aria-label="Diminuir tamanho do texto" disabled>A<span aria-hidden="true">−</span></button>
+            <span aria-hidden="true">Aa</span>
+            <button type="button" id="accessibility-text-increase" aria-label="Aumentar tamanho do texto">A<span aria-hidden="true">+</span></button>
+          </div>
+        </div>
+        <div class="accessibility-options" role="group" aria-label="Ajustes de leitura">
+          <button type="button" class="accessibility-option" data-reading-option="contrast" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17Z" fill="currentColor" stroke="none"/></svg>
+            <span>Mais contraste</span><span class="accessibility-option-state" aria-hidden="true">Desativado</span>
+          </button>
+          <button type="button" class="accessibility-option" data-reading-option="spacing" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 5h11M10 12h11M10 19h11M4 4v16m-2-14 2-2 2 2M2 18l2 2 2-2"/></svg>
+            <span>Mais espaçamento</span><span class="accessibility-option-state" aria-hidden="true">Desativado</span>
+          </button>
+          <button type="button" class="accessibility-option" data-reading-option="links" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="m10 13 4-4m-6 6-1 1a3.5 3.5 0 0 1-5-5l4-4a3.5 3.5 0 0 1 5 0m2 4 1 1a3.5 3.5 0 0 0 5-5l-1-1a3.5 3.5 0 0 0-5 0M3 21h18"/></svg>
+            <span>Destacar links</span><span class="accessibility-option-state" aria-hidden="true">Desativado</span>
+          </button>
+          <button type="button" class="accessibility-option" data-reading-option="motion" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="14" cy="12" r="8"/><path d="M12 9v6m4-6v6M2 8h2m-3 4h3m-2 4h2"/></svg>
+            <span>Reduzir movimento</span><span class="accessibility-option-state" aria-hidden="true">Desativado</span>
+          </button>
+        </div>
+        <button type="button" class="accessibility-reset" id="accessibility-reset">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></svg>
+          Restaurar padrão
+        </button>
+        <p class="accessibility-panel-note">Preferências salvas neste navegador.<br>Use Tab para navegar e Esc para fechar.</p>
+      </div>
+    </section>
+  </div>
+
   <!-- ============================================================
        CABEÇALHO / NAVBAR FIXO (ESTILO REF. FOTO)
   ============================================================ -->
@@ -41,7 +103,6 @@
           <li><a href="#" class="nav-link" data-cms-key="nav.catalog" data-page="catalog" id="nav-catalog">Catálogo</a></li>
           <li><a href="#" class="nav-link" data-cms-key="nav.about" data-page="about" id="nav-about">Sobre</a></li>
           <li><a href="#" class="nav-link" data-cms-key="nav.history" data-page="history" id="nav-history">História</a></li>
-          <li><a href="#reading-preferences" class="nav-link" id="nav-accessibility">Acessibilidade</a></li>
         </ul>
       </nav>
 
@@ -698,15 +759,6 @@
       <div class="container footer-grid">
 
         <div class="footer-brand">
-          <details class="reading-preferences" id="reading-preferences">
-            <summary>Acessibilidade e preferências de leitura</summary>
-            <div class="reading-options">
-              <label><input type="checkbox" data-reading-option="text"> Texto ampliado</label>
-              <label><input type="checkbox" data-reading-option="contrast"> Mais contraste</label>
-              <label><input type="checkbox" data-reading-option="motion"> Reduzir movimento</label>
-            </div>
-            <p>Suas preferências ficam salvas neste navegador. Use Tab para navegar, Enter para ativar links e Esc para fechar janelas. Você também pode ampliar a página pelo zoom do navegador.</p>
-          </details>
           <div class="logo" style="margin-bottom:1.25rem;">
             <div class="logo-icon" aria-hidden="true">
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 2L14.5 9H22L16 13.5L18.5 20.5L12 16.5L5.5 20.5L8 13.5L2 9H9.5L12 2Z" fill="white" opacity="0.9"/></svg>

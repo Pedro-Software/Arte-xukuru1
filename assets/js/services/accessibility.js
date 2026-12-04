@@ -65,21 +65,101 @@ export function retainCartFocus(button, update) {
 }
 
 const preferenceKey = 'xukuru_reading_preferences';
-let preferences = {};
-try { preferences = JSON.parse(localStorage.getItem(preferenceKey) || '{}') || {}; } catch { /* Use defaults. */ }
-if (typeof preferences !== 'object' || Array.isArray(preferences)) preferences = {};
-const options = { contrast: 'highContrast', text: 'largeText', motion: 'reduceMotion' };
-for (const [name, attribute] of Object.entries(options)) {
-  const input = document.querySelector(`[data-reading-option="${name}"]`);
-  if (!input) continue;
-  input.checked = preferences[name] === true;
-  document.documentElement.dataset[attribute] = String(input.checked);
-  input.addEventListener('change', () => {
-    preferences[name] = input.checked;
-    document.documentElement.dataset[attribute] = String(input.checked);
-    try { localStorage.setItem(preferenceKey, JSON.stringify(preferences)); } catch { /* Session preference still works. */ }
-  });
+const textSizes = [100, 112.5, 125, 137.5, 150];
+const options = { contrast: 'highContrast', motion: 'reduceMotion', spacing: 'readingSpacing', links: 'highlightLinks' };
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(preferenceKey) || '{}'); } catch { /* Use defaults. */ }
+if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
+const preferences = {
+  textSize: textSizes.includes(saved.textSize) ? saved.textSize : saved.text === true ? 125 : 100,
+  ...Object.fromEntries(Object.keys(options).map(name => [name, saved[name] === true]))
+};
+const widget = document.getElementById('accessibility-widget');
+const panel = document.getElementById('accessibility-panel');
+const toggle = document.getElementById('accessibility-toggle');
+const decrease = document.getElementById('accessibility-text-decrease');
+const increase = document.getElementById('accessibility-text-increase');
+
+function applyReadingPreferences() {
+  const root = document.documentElement;
+  if (preferences.textSize === 100) root.style.removeProperty('--reading-font-size');
+  else root.style.setProperty('--reading-font-size', `${preferences.textSize}%`);
+  for (const [name, attribute] of Object.entries(options)) {
+    root.dataset[attribute] = String(preferences[name]);
+    const button = widget?.querySelector(`[data-reading-option="${name}"]`);
+    button?.setAttribute('aria-pressed', String(preferences[name]));
+    const state = button?.querySelector('.accessibility-option-state');
+    if (state) state.textContent = preferences[name] ? 'Ativado' : 'Desativado';
+  }
+  const value = document.getElementById('accessibility-text-value');
+  if (value) value.textContent = `${preferences.textSize.toLocaleString('pt-BR')}%`;
+  if (decrease) decrease.disabled = preferences.textSize === textSizes[0];
+  if (increase) increase.disabled = preferences.textSize === textSizes.at(-1);
+  const customized = preferences.textSize !== 100 || Object.keys(options).some(name => preferences[name]);
+  const dot = document.getElementById('accessibility-active-dot');
+  if (dot) dot.hidden = !customized;
 }
+
+function saveReadingPreferences(message) {
+  applyReadingPreferences();
+  try { localStorage.setItem(preferenceKey, JSON.stringify(preferences)); } catch { /* Session preference still works. */ }
+  announce(message);
+}
+
+applyReadingPreferences();
+
+widget?.querySelectorAll('[data-reading-option]').forEach(button => {
+  const name = button.dataset.readingOption;
+  button.addEventListener('click', () => {
+    preferences[name] = !preferences[name];
+    saveReadingPreferences(`${button.querySelector('span').textContent}: ${preferences[name] ? 'ativado' : 'desativado'}.`);
+  });
+});
+
+function changeTextSize(direction) {
+  const index = Math.max(0, Math.min(textSizes.length - 1, textSizes.indexOf(preferences.textSize) + direction));
+  preferences.textSize = textSizes[index];
+  saveReadingPreferences(`Tamanho do texto: ${preferences.textSize.toLocaleString('pt-BR')}%.`);
+  // Keep keyboard focus in the control when a limit disables the pressed button.
+  if (document.activeElement === decrease && decrease.disabled) increase?.focus({ preventScroll: true });
+  if (document.activeElement === increase && increase.disabled) decrease?.focus({ preventScroll: true });
+}
+decrease?.addEventListener('click', () => changeTextSize(-1));
+increase?.addEventListener('click', () => changeTextSize(1));
+document.getElementById('accessibility-reset')?.addEventListener('click', () => {
+  preferences.textSize = 100;
+  Object.keys(options).forEach(name => { preferences[name] = false; });
+  saveReadingPreferences('Preferências de acessibilidade restauradas para o padrão.');
+});
+
+function closeReadingPanel(restoreFocus = false) {
+  if (!panel || panel.hidden) return;
+  panel.hidden = true;
+  toggle?.setAttribute('aria-expanded', 'false');
+  toggle?.setAttribute('aria-label', 'Abrir opções de acessibilidade');
+  if (restoreFocus) toggle?.focus({ preventScroll: true });
+}
+toggle?.addEventListener('click', () => {
+  if (!panel) return;
+  if (!panel.hidden) { closeReadingPanel(true); return; }
+  panel.hidden = false;
+  toggle.setAttribute('aria-expanded', 'true');
+  toggle.setAttribute('aria-label', 'Fechar opções de acessibilidade');
+  document.getElementById('accessibility-close')?.focus({ preventScroll: true });
+});
+document.getElementById('accessibility-close')?.addEventListener('click', () => closeReadingPanel(true));
+widget?.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || panel?.hidden) return;
+  event.preventDefault();
+  event.stopPropagation();
+  closeReadingPanel(true);
+});
+widget?.addEventListener('focusout', event => {
+  if (event.relatedTarget && !widget.contains(event.relatedTarget)) closeReadingPanel();
+});
+document.addEventListener('click', event => {
+  if (widget && !widget.contains(event.target)) closeReadingPanel();
+});
 document.getElementById('skip-content')?.addEventListener('click', event => {
   const main = [...document.querySelectorAll('main.page-section')].find(node => !node.hidden && getComputedStyle(node).display !== 'none');
   if (!main) return;
@@ -88,17 +168,4 @@ document.getElementById('skip-content')?.addEventListener('click', event => {
   target.tabIndex = -1;
   target.focus();
   target.scrollIntoView({ block: 'start', behavior: 'instant' });
-});
-
-document.getElementById('nav-accessibility')?.addEventListener('click', event => {
-  const preferences = document.getElementById('reading-preferences');
-  if (!preferences) return;
-  event.preventDefault();
-  document.getElementById('nav-links')?.classList.remove('mobile-open');
-  const menu = document.getElementById('mobile-menu-btn');
-  menu?.setAttribute('aria-expanded', 'false');
-  menu?.setAttribute('aria-label', 'Abrir menu');
-  preferences.open = true;
-  preferences.querySelector('summary')?.focus({ preventScroll: true });
-  preferences.scrollIntoView({ block: 'start', behavior: 'instant' });
 });
