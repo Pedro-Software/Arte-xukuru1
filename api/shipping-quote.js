@@ -3,13 +3,14 @@ import { packItems, validateQuoteRequest } from '../server/shipping-packages.js'
 
 const maxBodyBytes = 8192;
 const maxPackages = 10;
-let integration;
 
 function json(status, body, headers) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 }
 
-export default {
+export function createShippingHandler(env = process.env, fetchApi = fetch) {
+  let integration;
+  return {
   async fetch(request) {
     if (request.method !== 'POST') return json(405, { error: 'method_not_allowed' }, { Allow: 'POST' });
     if (request.headers.get('content-type')?.split(';')[0].trim().toLowerCase() !== 'application/json') {
@@ -29,10 +30,11 @@ export default {
 
     try {
       if (!integration) {
-        const config = readSuperfreteConfig(process.env);
-        integration = { config, client: createSuperfreteClient(config) };
+        const config = readSuperfreteConfig(env);
+        integration = { config, client: createSuperfreteClient(config, fetchApi) };
       }
       const { config, client } = integration;
+      if (!config.packing) return json(422, { error: 'items_unavailable' });
       const packages = packItems(quoteRequest.quantities, config.packing);
       if (!packages) return json(422, { error: 'items_unavailable' });
       if (packages.length > maxPackages) {
@@ -45,4 +47,7 @@ export default {
       return json(503, { error: 'shipping_unavailable' });
     }
   }
-};
+  };
+}
+
+export default createShippingHandler();
