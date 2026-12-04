@@ -2975,6 +2975,8 @@ button {
 
 /* Notificação Toast */
 .toast-notification {
+  /* Passive status messages must never intercept clicks, even while transparent. */
+  pointer-events: none;
   position: fixed;
   bottom: 2rem;
   right: 2rem;
