@@ -20,6 +20,23 @@ A URL e a publishable key do projeto ficam em `assets/js/lib/supabasePublicConfi
 
 O painel exige conta criada em Authentication e papel ativo na tabela `admin_users`. Veja o [guia de configuração do Supabase](docs/SUPABASE_SETUP.md) e o [guia do painel](docs/PAINEL_ADMIN.md).
 
+## Catálogo de seis produtos
+
+A branch `codex/catalogo-fotos-produtos` vincula as fotos de `imgs/` por slug em `assets/js/services/productPhotos.js`. Elas são incluídas no build e usadas nos cartões, detalhes e sacola. Para esses seis slugs, as fotos locais têm prioridade sobre imagens antigas no Storage. Os demais produtos continuam usando fotos publicadas no CMS. Dados, UUIDs, estoque e regras de publicação continuam vindo do Supabase.
+
+| Produto | Conteúdo | Preço | Estoque de teste |
+| --- | --- | --- | --- |
+| Pomada | 80 g | R$ 35,00 | 8 |
+| Óleo de canelinha | 5 ml | R$ 60,00 | 6 |
+| Hidrolato | 100 ml | R$ 35,00 | 9 |
+| Pó de juá | 20 g | R$ 20,00 | 7 |
+| Protetor labial | 3 g | R$ 10,00 | 11 |
+| Sabonete de aroeira | 100 g | R$ 15,00 | 5 |
+
+Para substituir o catálogo existente, revise `supabase/replace_catalog.sql`, informe o e-mail de um administrador ativo e execute no SQL Editor do projeto Supabase correto. O script é manual: arquiva os demais produtos, preserva os UUIDs dos slugs existentes e publica os seis cadastros em uma transação. A execução registra a confirmação de publicação em nome do administrador informado. Não executá-lo em um projeto compartilhado sem conferir o ambiente. Aplicar somente o código da branch não substitui os registros no banco.
+
+O `seed.sql` serve para instalações novas e cria os seis produtos como rascunhos. Não substitui o catálogo de uma instalação existente. Estoques de 5 a 11 são provisórios, solicitados para testes; confirmar inventário antes de vender. Gramas e mililitros acima descrevem conteúdo, não o peso bruto do pacote. O cadastro de expedição da SuperFrete continua separado e pendente de medidas reais. Use os UUIDs retornados pelo SQL ao cadastrar os perfis de frete.
+
 ## Cotação de frete pela SuperFrete
 
 A sacola consulta /api/shipping-quote para cotar PAC e SEDEX. A rota funciona no servidor local com npm run dev e como função na Vercel. Configure as variáveis locais em .env.local, ignorado pelo Git, e reinicie o servidor após alterações. Na Vercel, configure as variáveis no ambiente do projeto e faça um novo deployment.
@@ -89,4 +106,4 @@ O teste direto de RLS requer um projeto Supabase configurado e contas de teste: 
 
 ## Limites atuais
 
-O checkout é apenas demonstrativo: não cria pedidos, não cobra e não processa pagamentos. Os valores do catálogo são referências. Oito registros de produtos são semeados como rascunhos, sem publicação automática. A autorização cultural, a origem de cada imagem, composição, alegações médicas, condições comerciais e demais dados precisam ser confirmados antes da publicação.
+O checkout é apenas demonstrativo: não cria pedidos, não cobra e não processa pagamentos. Os valores do catálogo são referências. Seis registros de produtos são semeados como rascunhos, sem publicação automática. A autorização cultural, a origem de cada imagem, composição, alegações médicas, condições comerciais e demais dados precisam ser confirmados antes da publicação.

@@ -19,7 +19,7 @@ Na tela **Produtos**, o botão **Selecionar fotos em lote** abre o seletor de ar
 
 Em **Produtos**, use busca, filtro de status, ordenação e paginação. O formulário permite criar/editar dados do catálogo, preço indicativo, estoque, categoria, textos, destaque e autorização. A prévia do cartão é local ao painel. Salve primeiro um novo registro para liberar upload de fotos; imagens aceitas são JPEG, PNG e WebP, até 5 MB.
 
-Uploads de produto começam no bucket privado. Na galeria do produto, marque a capa ou remova uma imagem; o arquivo só é apagado sem vínculos. Publicar um produto aprovado transfere suas imagens do bucket privado ao público, registra o estado aprovado e retira arquivos privados. O catálogo exibe a capa publicada no CMS ou a primeira foto publicada na ordem da galeria. Produtos sem fotos publicadas mostram “Fotografia pendente”. As fotos de `imgs/` ficam disponíveis para importação e ficam fora do build de produção.
+Uploads de produto começam no bucket privado. Na galeria do produto, marque a capa ou remova uma imagem; o arquivo só é apagado sem vínculos. Publicar um produto aprovado transfere suas imagens do bucket privado ao público, registra o estado aprovado e retira arquivos privados. Os seis produtos mapeados em `assets/js/services/productPhotos.js` usam as fotos fornecidas em `imgs/`, incluídas no build, inclusive quando existem imagens antigas no Storage. Para trocar essas seis fotos, atualize o arquivo local correspondente ou retire o mapeamento para voltar a usar a galeria do CMS. Outros produtos exibem a capa publicada no CMS ou a primeira foto publicada; sem fotos, mostram “Fotografia pendente”.
 
 Em **Categorias**, admins podem criar/editar/ativar/desativar. A remoção é recusada quando existe produto relacionado.
 
@@ -44,4 +44,4 @@ O editor não aceita HTML/CSS livre, nem oferece controles separados de largura,
 
 ## Regras de conteúdo
 
-Os oito produtos iniciais são rascunhos e as imagens locais não são expostas pelas views públicas. Confirme preço e disponibilidade com quem produz. O carrinho persiste apenas `{productId, qty}` e reconstrói os dados atuais do produto publicado. O checkout segue demonstrativo e não gera pedido nem cobrança.
+O seed atual cria seis produtos como rascunhos. As fotos locais desses produtos são arquivos públicos do build, mas os cadastros só aparecem na vitrine após publicação no Supabase. Para substituir um catálogo existente, consulte `supabase/replace_catalog.sql` e as instruções no README. Os estoques entre 5 e 11 são dados de teste. Confirme preço e disponibilidade com quem produz. O carrinho persiste apenas `{productId, qty}` e reconstrói os dados atuais do produto publicado. O checkout segue demonstrativo e não gera pedido nem cobrança.

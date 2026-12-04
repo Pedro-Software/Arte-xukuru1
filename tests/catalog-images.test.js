@@ -1,6 +1,9 @@
 import { expect, it, vi } from 'vitest';
 import { requireSupabase } from '../assets/js/lib/supabaseClient.js';
 import { fetchPublicCatalog } from '../assets/js/services/products.js';
+import { getProductPhoto } from '../assets/js/services/productPhotos.js';
+import { existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 vi.mock('../assets/js/lib/supabaseClient.js', () => ({ requireSupabase: vi.fn() }));
 
@@ -47,4 +50,48 @@ it('usa a capa publicada do CMS em produtos legados e ignora fotos privadas', as
     { id: 'colar', image: baseUrl + 'colar/frente.jpg', imageAlt: 'Colar artesanal' },
     { id: 'sabonete', image: '', gallery: [] }
   ]);
+});
+
+it('associa cada produto à foto local correta e inclui somente arquivos existentes', () => {
+  const pairs = [
+    ['pomada-jeti-radya', 'Pomada.jpeg'],
+    ['oleo-de-canelinha', 'oleo_canelinha.jpeg'],
+    ['hidrolato-de-canelinha', 'hidrolato.jpeg'],
+    ['po-de-jua', 'po_de_jua.jpeg'],
+    ['protetor-labial', 'protetor_labial.jpeg'],
+    ['sabonete-de-aroeira', 'sabonete_de_aroeira.jpeg']
+  ];
+  for (const [slug, filename] of pairs) {
+    const photo = getProductPhoto(slug);
+    expect(photo.url).toBe(new URL(`../imgs/${filename}`, import.meta.url).href);
+    expect(existsSync(fileURLToPath(photo.url))).toBe(true);
+    expect(photo.alt.length).toBeGreaterThan(10);
+  }
+  expect(getProductPhoto('produto-sem-foto')).toBeUndefined();
+  expect(getProductPhoto('pomada-anti-inflamatoria-e-analgesica')).toEqual(getProductPhoto('pomada-jeti-radya'));
+});
+
+it('usa a foto nova sem misturar a galeria antiga e preserva dados e UUID do Supabase', async () => {
+  const product = {
+    id: '30f3777b-4936-458e-86c0-827bc9dbf1e4', slug: 'pomada-jeti-radya',
+    title: 'Pomada — 80 g', price: '35.00', stock: 8, legacy_id: 5
+  };
+  const data = {
+    public_products: [product], public_categories: [],
+    public_product_images: [{ product_id: product.id, storage_path: 'pomada/antiga.jpg', is_cover: true }]
+  };
+  requireSupabase.mockReturnValue({
+    from: table => {
+      const query = { select: () => query, eq: () => query, order: () => query,
+        then: resolve => Promise.resolve({ data: data[table] }).then(resolve) };
+      return query;
+    },
+    storage: { from: () => ({ getPublicUrl: path => ({ data: { publicUrl: 'https://example.com/' + path } }) }) }
+  });
+  const { products } = await fetchPublicCatalog();
+  const photo = getProductPhoto(product.slug);
+  expect(products).toMatchObject([{
+    id: product.id, legacyId: 5, title: product.title, price: 35, stock: 8,
+    image: photo.url, imageAlt: photo.alt, gallery: [photo.url]
+  }]);
 });
