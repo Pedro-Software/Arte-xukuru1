@@ -1,6 +1,9 @@
 ﻿import { expect, it, vi } from 'vitest';
 import { createSuperfreteClient, readSuperfreteConfig } from '../server/superfrete.js';
 import { packItems, validateQuoteRequest } from '../server/shipping-packages.js';
+import { createShippingHandler } from '../api/shipping-quote.js';
+import { shippingDevPlugin } from '../server/shipping-dev.js';
+import { createServer } from 'vite';
 
 const id = '00000000-0000-4000-8000-000000000001';
 const config = readSuperfreteConfig({
@@ -12,6 +15,48 @@ const config = readSuperfreteConfig({
   })
 });
 const box = { weightG: 680, sizeCm: [16, 14, 10] };
+const env = {
+  SUPERFRETE_TOKEN: 'test-token',
+  SHIPPING_CONTACT_EMAIL: 'test@example.com'
+};
+
+it('bloqueia cotação de itens sem medidas antes de acessar a SuperFrete', async () => {
+  const upstream = vi.fn();
+  const handler = createShippingHandler(env, upstream);
+  const request = new Request('http://localhost/api/shipping-quote', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ cep: '01001001', items: [{ productId: id, quantity: 1 }] })
+  });
+  const response = await handler.fetch(request);
+  expect(response.status).toBe(422);
+  expect(await response.json()).toEqual({ error: 'items_unavailable' });
+  expect(upstream).not.toHaveBeenCalled();
+});
+
+it('serve a rota de frete no Vite com erros JSON e validação de método', async () => {
+  const server = await createServer({
+    configFile: false, plugins: [shippingDevPlugin(env)],
+    server: { host: '127.0.0.1', port: 0 }
+  });
+  try {
+    await server.listen();
+    const address = server.httpServer.address();
+    const url = 'http://127.0.0.1:' + address.port + '/api/shipping-quote';
+    expect((await fetch(url)).status).toBe(405);
+    const response = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ cep: '01001001', items: [{ productId: id, quantity: 1 }] })
+    });
+    expect(response.status).toBe(422);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toEqual({ error: 'items_unavailable' });
+    expect((await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: 'invalid'
+    })).status).toBe(400);
+  } finally {
+    await server.close();
+  }
+});
 
 it('consolida itens e inclui tara e dimensões externas de cada caixa', () => {
   const request = validateQuoteRequest({ cep: '01001001', items: [

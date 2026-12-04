@@ -19,7 +19,7 @@ export function readSuperfreteConfig(env) {
   return {
     host, originCep, token, environment,
     userAgent: 'ArteXukuru/1.0 (' + contact + ')',
-    packing: readPackingConfig(env.SHIPPING_PACKING_JSON)
+    packing: env.SHIPPING_PACKING_JSON ? readPackingConfig(env.SHIPPING_PACKING_JSON) : null
   };
 }
 

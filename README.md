@@ -22,7 +22,9 @@ O painel exige conta criada em Authentication e papel ativo na tabela `admin_use
 
 ## Cotação de frete pela SuperFrete
 
-A sacola consulta a função da Vercel em /api/shipping-quote para cotar PAC e SEDEX. Os testes automatizados usam respostas simuladas e podem ser executados com npm run test. Para testar a API real, use vercel dev ou um deployment de Preview.
+A sacola consulta /api/shipping-quote para cotar PAC e SEDEX. A rota funciona no servidor local com npm run dev e como função na Vercel. Configure as variáveis locais em .env.local, ignorado pelo Git, e reinicie o servidor após alterações. Na Vercel, configure as variáveis no ambiente do projeto e faça um novo deployment.
+
+Os testes automatizados usam respostas simuladas e podem ser executados com npm run test. A rota do servidor local também é testada por HTTP.
 
 Configure no servidor as variáveis abaixo, sem prefixo VITE_.
 
@@ -60,7 +62,9 @@ O cálculo mantém a orientação informada e agrupa itens por empilhamento. shi
 
 A sacola identifica respostas do sandbox como simulações. O prazo exibido corresponde ao transporte após a postagem. O prazo de preparo aguarda confirmação da equipe.
 
-Antes da ativação, confirmar medidas, pesos, regras de empilhamento, CEP e ponto de postagem. Conferir também seguro e serviços adicionais configurados na conta, que podem influenciar os preços. O acesso ao sandbox, as credenciais e a validação com a API real estão pendentes.
+Antes da ativação, confirmar medidas, pesos, regras de empilhamento, CEP e ponto de postagem. Conferir também seguro e serviços adicionais configurados na conta, que podem influenciar os preços. Produtos sem cadastro de expedição recebem uma mensagem de cotação indisponível.
+
+Em 03/12/2026, a comunicação com o sandbox foi validada pela rota de cotação com uma embalagem fictícia. PAC e SEDEX retornaram preço e prazo. A configuração das credenciais na hospedagem e a validação dos produtos reais estão pendentes.
 
 Referências oficiais da SuperFrete para [configuração](https://developers.superfrete.com/guias/primeiros-passos) e [cotação](https://developers.superfrete.com/referencia/md/calculateShipping.md).
 
