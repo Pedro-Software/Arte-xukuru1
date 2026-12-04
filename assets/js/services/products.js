@@ -1,4 +1,5 @@
 import { requireSupabase } from '../lib/supabaseClient.js';
+import { getProductPhoto } from './productPhotos.js';
 
 export async function fetchPublicCatalog() {
   const client = requireSupabase();
@@ -21,6 +22,7 @@ export async function fetchPublicCatalog() {
   const products = (productsResult.data || []).map(row => {
     const gallery = imageGroups.get(row.id) || [];
     const cover = gallery.find(image => image.is_cover) || gallery[0];
+    const localPhoto = getProductPhoto(row.slug);
     return {
       id: row.id,
       legacyId: row.legacy_id,
@@ -31,9 +33,9 @@ export async function fetchPublicCatalog() {
       featured: Boolean(row.featured),
       artisan: row.artisan || 'Não informado',
       village: row.village || 'Não informado',
-      image: cover?.url || '',
-      imageAlt: cover?.alt_text || row.image_alt || row.title,
-      gallery: cover ? [cover.url, ...gallery.filter(image => image !== cover).map(image => image.url)] : [],
+      image: localPhoto?.url || cover?.url || '',
+      imageAlt: localPhoto?.alt || cover?.alt_text || row.image_alt || row.title,
+      gallery: localPhoto ? [localPhoto.url] : cover ? [cover.url, ...gallery.filter(image => image !== cover).map(image => image.url)] : [],
       materials: row.materials || 'Não informado',
       description: row.description || row.short_description || '',
       dimensions: row.dimensions || 'Não informadas',
