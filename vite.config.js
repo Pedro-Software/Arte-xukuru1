@@ -1,6 +1,8 @@
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
+import { shippingDevPlugin } from './server/shipping-dev.js';
 
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
+  plugins: [shippingDevPlugin(loadEnv(mode, process.cwd(), ''))],
   server: { host: '127.0.0.1' },
   preview: { host: '127.0.0.1' },
   build: {
@@ -12,4 +14,4 @@ export default defineConfig({
     }
   },
   test: { environment: 'node' }
-});
+}));
