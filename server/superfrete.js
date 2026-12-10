@@ -1,4 +1,4 @@
-import { cepPattern, readPackingConfig } from './shipping-packages.js';
+import { cepPattern } from './shipping-packages.js';
 
 const hosts = new Map([
   ['sandbox', 'https://sandbox.superfrete.com'],
@@ -18,8 +18,7 @@ export function readSuperfreteConfig(env) {
   }
   return {
     host, originCep, token, environment,
-    userAgent: 'ArteXukuru/1.0 (' + contact + ')',
-    packing: env.SHIPPING_PACKING_JSON ? readPackingConfig(env.SHIPPING_PACKING_JSON) : null
+    userAgent: 'ArteXukuru/1.0 (' + contact + ')'
   };
 }
 

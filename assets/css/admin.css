@@ -71,6 +71,8 @@ button { cursor: pointer; }
 @keyframes login-copy-arrive { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes login-card-arrive { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 .admin-form { display: grid; gap: 15px; }
+.shipping-admin-form { margin-top: 13px; }
+.shipping-admin-form input[type="checkbox"] { width: auto; }
 .admin-form label, .field label { display: grid; gap: 6px; color: var(--admin-primary); font-weight: 600; font-size: .9rem; }
 .admin-form input, .field input, .field select, .field textarea, .toolbar input, .toolbar select { width: 100%; padding: 11px 12px; color: var(--admin-ink); border: 1px solid #d6d1c9; border-radius: 8px; background: white; outline-color: var(--admin-accent); }
 .field textarea { min-height: 105px; resize: vertical; }

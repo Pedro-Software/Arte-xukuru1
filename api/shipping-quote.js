@@ -1,5 +1,6 @@
 import { createSuperfreteClient, readSuperfreteConfig } from '../server/superfrete.js';
 import { packItems, validateQuoteRequest } from '../server/shipping-packages.js';
+import { createShippingStore } from '../server/shipping-store.js';
 
 const maxBodyBytes = 8192;
 const maxPackages = 10;
@@ -31,11 +32,14 @@ export function createShippingHandler(env = process.env, fetchApi = fetch) {
     try {
       if (!integration) {
         const config = readSuperfreteConfig(env);
-        integration = { config, client: createSuperfreteClient(config, fetchApi) };
+        integration = {
+          config, client: createSuperfreteClient(config, fetchApi),
+          readPacking: createShippingStore(env, fetchApi)
+        };
       }
-      const { config, client } = integration;
-      if (!config.packing) return json(422, { error: 'items_unavailable' });
-      const packages = packItems(quoteRequest.quantities, config.packing);
+      const { config, client, readPacking } = integration;
+      const packing = await readPacking(quoteRequest.quantities.keys());
+      const packages = packItems(quoteRequest.quantities, packing);
       if (!packages) return json(422, { error: 'items_unavailable' });
       if (packages.length > maxPackages) {
         return json(422, { error: 'too_many_packages' });

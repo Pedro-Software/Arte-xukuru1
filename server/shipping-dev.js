@@ -1,11 +1,11 @@
 import { createShippingHandler } from '../api/shipping-quote.js';
 
-export function shippingDevPlugin(env) {
+export function shippingDevPlugin(env, fetchApi) {
   return {
     name: 'shipping-api',
     apply: 'serve',
     configureServer(server) {
-      const handler = createShippingHandler(env);
+      const handler = createShippingHandler(env, fetchApi);
       server.middlewares.use(async (req, res, next) => {
         if (req.url?.split('?')[0] !== '/api/shipping-quote') return next();
         try {

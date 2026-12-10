@@ -23,10 +23,9 @@ const positiveInteger = value => Number.isSafeInteger(value) && value > 0;
 const dimensions = value => Array.isArray(value) && value.length === 3 &&
   value.every(dimension => positiveInteger(dimension) && dimension <= 1000);
 
-export function readPackingConfig(raw) {
-  const { products, boxes } = JSON.parse(raw);
+export function readPackingConfig({ products, boxes }) {
   if (!products || typeof products !== 'object' || Array.isArray(products) ||
-      !Array.isArray(boxes) || !boxes.length) {
+      !Array.isArray(boxes)) {
     throw new Error('Invalid packing configuration');
   }
 
@@ -49,7 +48,6 @@ export function readPackingConfig(raw) {
   }).sort((a, b) => a.outsideMm.reduce((volume, side) => volume * side, 1) -
     b.outsideMm.reduce((volume, side) => volume * side, 1));
 
-  if (!profiles.size) throw new Error('Missing shipping products');
   return { profiles, availableBoxes };
 }
 

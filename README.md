@@ -35,11 +35,11 @@ A branch `codex/catalogo-fotos-produtos` vincula as fotos de `imgs/` por slug em
 
 Para substituir o catálogo existente, revise `supabase/replace_catalog.sql`, informe o e-mail de um administrador ativo e execute no SQL Editor do projeto Supabase correto. O script é manual: arquiva os demais produtos, preserva os UUIDs dos slugs existentes e publica os seis cadastros em uma transação. A execução registra a confirmação de publicação em nome do administrador informado. Não executá-lo em um projeto compartilhado sem conferir o ambiente. Aplicar somente o código da branch não substitui os registros no banco.
 
-O `seed.sql` serve para instalações novas e cria os seis produtos como rascunhos. Não substitui o catálogo de uma instalação existente. Estoques de 5 a 11 são provisórios, solicitados para testes; confirmar inventário antes de vender. Gramas e mililitros acima descrevem conteúdo, não o peso bruto do pacote. O cadastro de expedição da SuperFrete continua separado e pendente de medidas reais. Use os UUIDs retornados pelo SQL ao cadastrar os perfis de frete.
+O `seed.sql` serve para instalações novas e cria os seis produtos como rascunhos. Não substitui o catálogo de uma instalação existente. Estoques de 5 a 11 são provisórios, solicitados para testes. Confirme o inventário antes de vender. O peso e o volume do conteúdo aparecem no catálogo. Cadastre as medidas reais dos itens embalados no painel de Expedição.
 
 ## Cotação de frete pela SuperFrete
 
-A sacola consulta /api/shipping-quote para cotar PAC e SEDEX. A rota funciona no servidor local com npm run dev e como função na Vercel. Configure as variáveis locais em .env.local, ignorado pelo Git, e reinicie o servidor após alterações. Na Vercel, configure as variáveis no ambiente do projeto e faça um novo deployment.
+A sacola consulta `/api/shipping-quote` para cotar PAC e SEDEX. A rota funciona no servidor local com `npm run dev` e como função na Vercel. Para testar com um projeto Supabase de desenvolvimento, configure as variáveis de servidor em `.env.local`, ignorado pelo Git, e reinicie o Vite. Na Vercel, configure as variáveis do projeto e faça um novo deploy. Use o mesmo projeto Supabase para a função e o painel.
 
 Os testes automatizados usam respostas simuladas e podem ser executados com npm run test. A rota do servidor local também é testada por HTTP.
 
@@ -51,37 +51,20 @@ Configure no servidor as variáveis abaixo, sem prefixo VITE_.
 | SUPERFRETE_TOKEN | Chave gerada no painel do ambiente correspondente |
 | SHIPPING_CONTACT_EMAIL | E-mail do responsável técnico |
 | SHIPPING_ORIGIN_CEP | CEP de origem. Padrão informado pelo projeto, 55200970 |
-| SHIPPING_PACKING_JSON | Cadastro de produtos e caixas no formato abaixo |
+| SUPABASE_URL | URL do projeto Supabase usado pelo painel |
+| SUPABASE_SECRET_KEY | Chave secreta de servidor do mesmo projeto. A variável legada SUPABASE_SERVICE_ROLE_KEY também é aceita |
 
-O exemplo usa medidas fictícias. Os produtos são identificados pelo UUID do catálogo. Informe peso em gramas e medidas em milímetros na ordem comprimento, largura e altura, incluindo a proteção individual.
+Aplique `supabase/migrations/20261210000100_shipping_packing.sql` depois da migração do CMS e antes de publicar a versão da função que lê o banco. Entre como administrador e abra **Expedição**.
 
-```json
-{
-  "products": {
-    "00000000-0000-4000-8000-000000000001": {
-      "sizeMm": [130, 110, 40],
-      "weightG": 300,
-      "shipsAlone": true
-    }
-  },
-  "boxes": [
-    {
-      "insideMm": [140, 120, 85],
-      "outsideMm": [155, 135, 95],
-      "tareG": 80,
-      "maxGrossG": 800
-    }
-  ]
-}
-```
+1. Em **Produtos embalados**, selecione o produto. Informe peso em gramas e medidas em milímetros, incluindo a proteção individual. Marque **Viaja sozinho** quando o item precisar de um volume exclusivo.
+2. Em **Modelos de caixa**, cadastre o nome, comprimento, largura e altura internos e externos. Informe a tara em gramas, incluindo os materiais comuns de embalagem, e o peso bruto máximo.
+3. Mantenha **Usar na cotação** marcado nos cadastros disponíveis. As próximas cotações leem os dados do Supabase sem exigir novo deploy.
 
-O cálculo mantém a orientação informada e agrupa itens por empilhamento. shipsAlone indica uma peça que precisa viajar sozinha. A tara inclui a caixa vazia e os materiais comuns de embalagem. A cotação soma os preços de todos os volumes por serviço e usa o maior prazo retornado. A consulta aceita até 50 itens e 10 volumes.
+O cálculo mantém a orientação informada e agrupa itens por empilhamento. A cotação soma os preços de todos os volumes por serviço e usa o maior prazo retornado. A consulta aceita até 50 itens e 10 volumes.
 
 A sacola identifica respostas do sandbox como simulações. O prazo exibido corresponde ao transporte após a postagem. O prazo de preparo aguarda confirmação da equipe.
 
 Antes da ativação, confirmar medidas, pesos, regras de empilhamento, CEP e ponto de postagem. Conferir também seguro e serviços adicionais configurados na conta, que podem influenciar os preços. Produtos sem cadastro de expedição recebem uma mensagem de cotação indisponível.
-
-Em 03/12/2026, a comunicação com o sandbox foi validada pela rota de cotação com uma embalagem fictícia. PAC e SEDEX retornaram preço e prazo. A configuração das credenciais na hospedagem e a validação dos produtos reais estão pendentes.
 
 Referências oficiais da SuperFrete para [configuração](https://developers.superfrete.com/guias/primeiros-passos) e [cotação](https://developers.superfrete.com/referencia/md/calculateShipping.md).
 

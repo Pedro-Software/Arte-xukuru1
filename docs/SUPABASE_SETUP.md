@@ -7,7 +7,7 @@ Este guia conecta a aplicação ao seu projeto Supabase. Nenhuma ação foi exec
 1. Abra o projeto no Dashboard do Supabase.
 2. Na tela **Connect**, copie a **Project URL** e a **publishable key**. Também é possível encontrá-las em **Project Settings → API Keys**.
 3. A URL tem formato semelhante a `https://<project-ref>.supabase.co`. A chave pública atual costuma começar com `sb_publishable_`.
-4. Não use a **secret key** (ou a antiga `service_role`) no site, no arquivo `.env.local`, no HTML ou no JavaScript. A publishable key pode estar no navegador porque as permissões são aplicadas pelo RLS; a secret key ignora o RLS e deve ficar somente em ambiente de servidor seguro. [Documentação oficial sobre API keys](https://supabase.com/docs/guides/getting-started/api-keys)
+4. Use a publishable key no navegador. A **secret key** ou a antiga `service_role` fica nas variáveis exclusivas do servidor de frete, sem o prefixo `VITE_`. Para testar o frete localmente, use a chave do banco de desenvolvimento em `.env.local`, que é ignorado pelo Git. [Documentação oficial sobre API keys](https://supabase.com/docs/guides/getting-started/api-keys)
 
 ## 2. Preencher `.env.local`
 
@@ -70,6 +70,8 @@ O `project ref` aparece na URL do projeto e em **Project Settings → General**.
 **Não aplique a mesma migração pelos dois caminhos.** Uma migração executada manualmente no SQL Editor não entra automaticamente no histórico de migrações da CLI. Se já a aplicou manualmente, continue usando esse caminho; para migrar a gestão para CLI, primeiro alinhe o histórico com a orientação da CLI/Supabase, em vez de repetir cegamente o `db push`.
 
 > A migração cria tabelas, índices, funções, views, políticas RLS e os buckets `xukuru-drafts` (privado) e `xukuru-public` (público para leitura). Ela não cria usuário administrador.
+
+Para habilitar a aba **Expedição** e a leitura dos perfis de frete, aplique também `supabase/migrations/20261210000100_shipping_packing.sql` depois da migração do CMS. Se usou o caminho da CLI, `db push` aplica as duas em ordem.
 
 ## 5. Conferir tabelas, RLS e buckets
 

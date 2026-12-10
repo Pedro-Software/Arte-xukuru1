@@ -1,16 +1,18 @@
 import { supabase, supabaseConfig, requireSupabase } from '../lib/supabaseClient.js';
 import { themeToggleMarkup } from './theme.js';
+import { renderShippingAdmin } from './shipping.js';
 import { signIn, getOperator, signOut, requestPasswordReset } from '../services/auth.js';
 import { isApprovedMediaUrl } from '../services/cms.js';
 import { SAFE_LAYOUTS, SAFE_FONTS, slugify, validateProduct, validateImage, validateTheme } from '../services/validation.js';
 
 const root = document.getElementById('admin-root');
 const state = { operator:null, module:'dashboard', products:[], categories:[], productThumbs:{}, productPage:0, pages:[], sections:[], settings:[], pageSlug:'home', sectionId:null, sectionDirty:false, productDirty:false, productPreviewUrl:'', theme:{}, themeSettings:null };
-const labels = {dashboard:'Visão geral',products:'Produtos',categories:'Categorias',content:'Editor de páginas',appearance:'Aparência',media:'Biblioteca de mídia',settings:'Configurações',history:'Histórico'};
+const labels = {dashboard:'Visão geral',products:'Produtos',shipping:'Expedição',categories:'Categorias',content:'Editor de páginas',appearance:'Aparência',media:'Biblioteca de mídia',settings:'Configurações',history:'Histórico'};
 const $ = (s, scope=document) => scope.querySelector(s);
 const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const currency = v => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(Number(v)||0);
 const admin = () => state.operator && state.operator.role === 'admin';
+const hasUnsavedChanges = () => state.sectionDirty || state.productDirty || root.querySelector('[data-shipping-dirty]');
 const toast = msg => { const el=$('#admin-toast'); if(!el)return; el.textContent=msg; el.classList.add('show'); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.remove('show'),3600); };
 const errorText = err => { const m=String(err && err.message || ''); if(/42501|permission|policy|unauthorized/i.test(m))return 'Ação não autorizada para este perfil.'; if(/relation .* does not exist|schema cache/i.test(m))return 'Banco ainda não preparado. Execute a migração e o seed.'; if(/bucket/i.test(m))return 'Bucket ainda não criado. Execute a migração.'; return m || 'Não foi possível concluir. Tente novamente.'; };
 const titleCase = v => ({draft:'Rascunho',pending_review:'Em revisão',published:'Publicado',archived:'Arquivado',pending:'Pendente',approved:'Aprovado',rejected:'Rejeitado',create:'Criação',update:'Edição',publish:'Publicação',archive:'Arquivamento'}[v] || v);
@@ -62,7 +64,7 @@ function renderLogin(message='', reset=false) {
 }
 function shell() {
  const nav=[['dashboard','◫'],['products','▦'],['categories','◇'],['content','▤'],['appearance','◐'],['media','▧'],['settings','⚙']];
- if(admin())nav.push(['history','◷']);
+ if(admin()){nav.splice(2,0,['shipping','□']);nav.push(['history','◷']);}
  root.innerHTML='<div class="admin-shell"><aside id="admin-sidebar" class="admin-sidebar"><div class="admin-brand">Arte Xukuru<small>Gestão de conteúdo</small></div><nav class="admin-nav" aria-label="Menu administrativo">'+nav.map(x=>'<button type="button" data-action="module" data-value="'+x[0]+'" class="'+(state.module===x[0]?'active':'')+'">'+x[1]+' &nbsp; '+labels[x[0]]+'</button>').join('')+'</nav><div class="admin-side-bottom"><a href="./" target="_blank" rel="noopener">↗ Abrir site público</a><p>'+esc(state.operator.user.email||'')+'</p><button class="btn btn-quiet" data-action="logout">Sair</button></div></aside><main class="admin-main"><header class="admin-topbar"><div class="button-row"><button class="btn btn-quiet mobile-nav-toggle" data-action="toggle-nav" aria-label="Abrir menu">☰</button><h1>'+labels[state.module]+'</h1></div><div class="operator-chip">'+themeToggleMarkup()+'<span>'+(admin()?'Administrador':'Editor')+' · '+esc(state.operator.user.email||'')+'</span><button class="btn btn-quiet" data-action="logout">Sair</button></div></header><section id="admin-content" class="admin-content"><div class="admin-loading"><span class="spinner"></span><p>Carregando…</p></div></section></main></div>';
  loadModule().catch(showError);
 }
@@ -75,6 +77,7 @@ const stat = (name,value) => '<article class="stat-card"><strong>'+esc(value)+'<
 async function loadModule() {
  if(state.module==='dashboard')return dashboard();
  if(state.module==='products')return products();
+ if(state.module==='shipping'&&admin())return renderShippingAdmin($('#admin-content'),requireSupabase(),{esc,toast,errorText});
  if(state.module==='categories')return categories();
  if(state.module==='content')return content();
  if(state.module==='appearance')return appearance();
@@ -474,7 +477,7 @@ async function boot() {
  try{state.operator=await getOperator();if(state.operator?.unauthorized)renderLogin('Acesso não autorizado. Peça ao administrador para liberar sua conta.');else if(state.operator)shell();else renderLogin();}catch(e){renderLogin(errorText(e));}
  supabase.auth.onAuthStateChange(event=>{if(event==='SIGNED_OUT'){state.operator=null;renderLogin();}if(event==='TOKEN_REFRESHED'&&state.operator)setTimeout(async()=>{const op=await getOperator();if(!op||op.unauthorized){state.operator=null;renderLogin('Acesso não autorizado.');}},0);});
 }
-window.addEventListener('beforeunload',e=>{if(state.sectionDirty||state.productDirty){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(hasUnsavedChanges()){e.preventDefault();e.returnValue='';}});
 root.addEventListener('input',e=>{if(e.target.closest('.section-card'))state.sectionDirty=true;});
 root.addEventListener('change',e=>{if(e.target.closest('.section-card'))state.sectionDirty=true;});
 root.addEventListener('submit',async e=>{
@@ -500,8 +503,8 @@ root.addEventListener('click',async e=>{
    finally{b.disabled=false;b.textContent='Esqueci minha senha';}
    return;
   }
-  if(action==='logout'){if((state.sectionDirty||state.productDirty)&&!confirm('Descartar alterações não salvas e sair?'))return;state.sectionDirty=false;state.productDirty=false;await logout();}
-  if(action==='module'){if((state.sectionDirty||state.productDirty)&&!confirm('Descartar alterações não salvas?'))return;state.sectionDirty=false;state.productDirty=false;state.module=value;shell();}
+  if(action==='logout'){if(hasUnsavedChanges()&&!confirm('Descartar alterações não salvas e sair?'))return;state.sectionDirty=false;state.productDirty=false;await logout();}
+  if(action==='module'){if(hasUnsavedChanges()&&!confirm('Descartar alterações não salvas?'))return;state.sectionDirty=false;state.productDirty=false;state.module=value;shell();}
   if(action==='toggle-nav')$('#admin-sidebar').classList.toggle('open');
   if(action==='retry')loadModule().catch(showError);
   if(action==='import-local-photos')$('#local-photo-folder')?.click();
