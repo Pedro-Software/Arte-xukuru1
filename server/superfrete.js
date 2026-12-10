@@ -43,7 +43,7 @@ function normalizeOptions(rows) {
 export function createSuperfreteClient(config, fetchApi = fetch) {
   return {
     async quote(cep, packages) {
-      const signal = AbortSignal.timeout(10_000);
+      const signal = AbortSignal.timeout(20_000);
       const quotes = [];
       // A quotation describes one physical parcel. Limit concurrency to three requests.
       for (let offset = 0; offset < packages.length; offset += 3) {

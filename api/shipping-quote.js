@@ -5,6 +5,8 @@ import { createShippingStore } from '../server/shipping-store.js';
 const maxBodyBytes = 8192;
 const maxPackages = 10;
 
+export const config = { maxDuration: 30 };
+
 function json(status, body, headers) {
   return Response.json(body, { status, headers: { 'Cache-Control': 'no-store', ...headers } });
 }
