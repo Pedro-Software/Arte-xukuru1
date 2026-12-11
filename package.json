@@ -11,7 +11,8 @@
     "test:rls": "node scripts/test-rls.mjs"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.57.0"
+    "@supabase/supabase-js": "^2.57.0",
+    "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
     "vite": "^7.1.7",

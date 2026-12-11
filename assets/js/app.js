@@ -7,6 +7,7 @@ import { openAccessibleDialog, closeAccessibleDialog, retainCartFocus, announce 
 import { fetchPublicCatalog } from './services/products.js';
 import { fetchPublishedCMS, applyPublishedCMS } from './services/cms.js';
 import { bindCartShipping } from './services/cartShipping.js';
+import qrcode from 'qrcode-generator';
 
 let XUKURU_PRODUCTS = [];
 let XUKURU_CATEGORIES = [];
@@ -27,7 +28,6 @@ const AppState = {
     onlyFeatured: false
   },
   openProductId: null,
-  checkoutStep: 1,
 
   get cartTotal() {
     return this.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
@@ -635,46 +635,16 @@ const UI = {
 };
 
 // ============================================================
-// CHECKOUT SIMULADO
+// PAGAMENTO
 // ============================================================
 const Checkout = {
-  open() {
-    if (AppState.cart.length === 0) {
-      Toast.show('Sua sacola está vazia.', 'warn');
-      return;
-    }
-    const modal = document.getElementById('checkout-modal-backdrop');
-    const content = document.getElementById('checkout-modal-content');
-    if (!modal || !content) return;
-
-    content.innerHTML = `
-      <div style="padding:2.5rem; text-align:center; max-width:520px; margin:0 auto; background:#fff; border-radius:8px;">
-        <div style="font-size:3.5rem; margin-bottom:1rem;">🌿</div>
-        <h2 style="font-family:'Cinzel',serif; color:#1F3E2B; margin-bottom:1rem; font-size:1.75rem;">
-          Finalização de Demonstração
-        </h2>
-        <p style="color:#555; font-size:0.95rem; line-height:1.6; margin-bottom:1.5rem;">
-          Esta é uma plataforma acadêmica demonstrativa sobre o artesanato e a cultura do povo Xukuru do Ororubá.
-          Nenhuma cobrança ou transação financeira é realizada.
-        </p>
-        <div style="background:#F9F6F0; border:1px solid #E5E0D8; padding:1.25rem; border-radius:6px; margin-bottom:1.75rem; text-align:left;">
-          <div style="font-size:0.85rem; color:#777; margin-bottom:4px;">Resumo selecionado:</div>
-          <div style="font-weight:700; color:#1F3E2B; font-size:1.1rem;">
-            ${AppState.cartCount} ${AppState.cartCount === 1 ? 'item' : 'itens'} — Subtotal: ${Utils.formatCurrency(AppState.cartTotal)}
-          </div>
-        </div>
-        <button type="button" id="btn-close-checkout-sim" style="background:#1F3E2B; color:#fff; width:100%; padding:0.85rem; border-radius:4px; font-weight:700; font-size:1rem; cursor:pointer;">
-          Concluir Visualização
-        </button>
-      </div>
-    `;
-
-    openAccessibleDialog(modal);
-
-    document.getElementById('btn-close-checkout-sim').addEventListener('click', () => {
-      this.close();
-      Toast.show('Demonstração concluída com sucesso!');
-    });
+  open(totalCents) {
+    const code = qrcode(0, 'M');
+    code.addData(crypto.randomUUID());
+    code.make();
+    document.getElementById('checkout-qr').src = code.createDataURL(6);
+    document.getElementById('checkout-total').textContent = Utils.formatCurrency(totalCents / 100);
+    openAccessibleDialog(document.getElementById('checkout-modal-backdrop'));
   },
 
   close() {
@@ -805,13 +775,6 @@ async function initApp() {
     });
   }
 
-  const btnContinueCheckout = document.getElementById('btn-cart-page-checkout');
-  if (btnContinueCheckout) {
-    btnContinueCheckout.addEventListener('click', () => {
-      Checkout.open();
-    });
-  }
-
   const btnClearAllCart = document.getElementById('btn-cart-clear-all');
   if (btnClearAllCart) {
     btnClearAllCart.addEventListener('click', (e) => {
@@ -820,7 +783,8 @@ async function initApp() {
     });
   }
 
-  syncCartShipping = bindCartShipping(() => AppState.cart, Utils.formatCurrency);
+  syncCartShipping = bindCartShipping(() => AppState.cart, Utils.formatCurrency, Checkout.open);
+  document.getElementById('btn-close-checkout').addEventListener('click', Checkout.close);
 
   const mobileMenuBtn = document.getElementById('mobile-menu-btn');
   const navLinks = document.getElementById('nav-links');

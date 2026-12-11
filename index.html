@@ -461,14 +461,6 @@
               <span class="summary-line-value" id="cart-summary-subtotal-val">R$ 0,00</span>
             </div>
 
-            <button type="button" class="btn-cart-checkout" id="btn-cart-page-checkout">
-              Ver resumo demonstrativo
-            </button>
-
-            <p class="cart-disclaimer-note">
-              Nenhuma cobrança será realizada.
-            </p>
-
             <form class="cart-cep-block" id="cart-shipping-form" hidden>
               <label for="cart-cep-input" class="cart-cep-title">CEP de destino</label>
               <input
@@ -487,8 +479,25 @@
                 Calcular frete
               </button>
               <div id="cart-cep-status-msg" class="cart-cep-status" role="status" aria-live="polite" aria-atomic="true"></div>
-              <ul class="cart-shipping-options" id="cart-shipping-options" aria-label="Opções de frete"></ul>
+              <fieldset class="cart-shipping-methods" id="cart-shipping-methods" hidden>
+                <legend class="cart-cep-title">Opções de frete</legend>
+                <ul class="cart-shipping-options" id="cart-shipping-options"></ul>
+              </fieldset>
             </form>
+
+            <div class="cart-pay-summary" id="cart-pay-summary" hidden>
+              <div aria-live="polite" aria-atomic="true">
+                <div class="cart-summary-line">
+                  <span class="summary-line-label">Frete</span>
+                  <span class="summary-line-value" id="cart-summary-shipping">A calcular</span>
+                </div>
+                <div class="cart-summary-line cart-total-line">
+                  <span>Total com frete</span>
+                  <strong class="summary-line-value" id="cart-summary-total">—</strong>
+                </div>
+              </div>
+              <button type="button" class="btn-cart-checkout" id="btn-cart-page-checkout" disabled>Pagar</button>
+            </div>
 
             <button type="button" class="cart-clear-all-btn" id="btn-cart-clear-all">
               Limpar carrinho
@@ -735,11 +744,14 @@
     hidden
     role="dialog"
     aria-modal="true"
-    aria-label="Finalizar compra"
+    aria-labelledby="checkout-title"
     style="z-index:3000;"
   >
-    <div class="checkout-modal-container" id="checkout-modal-content">
-      <!-- JS injeta o conteúdo aqui -->
+    <div class="checkout-modal-container">
+      <h2 id="checkout-title">Pagamento</h2>
+      <p class="checkout-payment-total">Total a pagar <strong id="checkout-total"></strong></p>
+      <img class="checkout-qr" id="checkout-qr" alt="Código QR de pagamento" width="208" height="208">
+      <button type="button" class="btn-cart-checkout" id="btn-close-checkout">Voltar à sacola</button>
     </div>
   </div>
 
@@ -834,7 +846,7 @@
 
   <!-- SCRIPTS -->
   <script type="importmap">
-    {"imports":{"@supabase/supabase-js":"https://esm.sh/@supabase/supabase-js@2.119.0"}}
+    {"imports":{"@supabase/supabase-js":"https://esm.sh/@supabase/supabase-js@2.119.0","qrcode-generator":"https://esm.sh/qrcode-generator@2.0.4"}}
   </script>
   <script type="module" src="assets/js/app.js"></script>
 
