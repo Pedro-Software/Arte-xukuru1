@@ -66,7 +66,7 @@ function shell() {
  const nav=[['dashboard','◫'],['products','▦'],['categories','◇'],['content','▤'],['appearance','◐'],['media','▧'],['settings','⚙']];
  if(admin()){nav.splice(2,0,['shipping','□']);nav.push(['history','◷']);}
  root.innerHTML='<div class="admin-shell"><aside id="admin-sidebar" class="admin-sidebar"><div class="admin-brand">Arte Xukuru<small>Gestão de conteúdo</small></div><nav class="admin-nav" aria-label="Menu administrativo">'+nav.map(x=>'<button type="button" data-action="module" data-value="'+x[0]+'" class="'+(state.module===x[0]?'active':'')+'">'+x[1]+' &nbsp; '+labels[x[0]]+'</button>').join('')+'</nav><div class="admin-side-bottom"><a href="./" target="_blank" rel="noopener">↗ Abrir site público</a><p>'+esc(state.operator.user.email||'')+'</p><button class="btn btn-quiet" data-action="logout">Sair</button></div></aside><main class="admin-main"><header class="admin-topbar"><div class="button-row"><button class="btn btn-quiet mobile-nav-toggle" data-action="toggle-nav" aria-label="Abrir menu">☰</button><h1>'+labels[state.module]+'</h1></div><div class="operator-chip">'+themeToggleMarkup()+'<span>'+(admin()?'Administrador':'Editor')+' · '+esc(state.operator.user.email||'')+'</span><button class="btn btn-quiet" data-action="logout">Sair</button></div></header><section id="admin-content" class="admin-content"><div class="admin-loading"><span class="spinner"></span><p>Carregando…</p></div></section></main></div>';
- loadModule().catch(showError);
+ return loadModule().catch(showError);
 }
 function showError(err) {
  const host=$('#admin-content'); if(!host)return;
@@ -166,7 +166,8 @@ async function saveProduct(event,id) {
  const approve=admin()&&v.cultural_approval_status==='approved';
  if(approve&&(!fd.has('approval_confirmation')||!String(v.cultural_approval_reference||'').trim())){toast('Confirme a autorização e registre uma referência interna.');return;}
  const user=approve?await requireSupabase().auth.getUser():null;
- const data={title:String(v.title).trim(),slug:slugify(v.title),description:v.description||'',short_description:v.short_description||'',category_slug:v.category_slug,price:v.price,stock:v.stock,featured:v.featured,artisan:v.artisan||'',village:v.village||'',materials:v.materials||'',dimensions:v.dimensions||'',weight:v.weight||'',image_alt:v.image_alt||'',sort_order:v.sort_order,status:v.status==='published'&&admin()?'published':(v.status==='archived'?'archived':(v.status==='pending_review'?'pending_review':'draft')),cultural_approval_status:approve?'approved':(admin()?v.cultural_approval_status:'pending'),cultural_approval_reference:admin()?v.cultural_approval_reference||'':'',cultural_approval_notes:admin()?v.cultural_approval_notes||'':'',cultural_approved_by:approve?user.data.user.id:null,cultural_approved_at:approve?new Date().toISOString():null};
+ const data={title:String(v.title).trim(),description:v.description||'',short_description:v.short_description||'',category_slug:v.category_slug,price:v.price,stock:v.stock,featured:v.featured,artisan:v.artisan||'',village:v.village||'',materials:v.materials||'',dimensions:v.dimensions||'',weight:v.weight||'',image_alt:v.image_alt||'',sort_order:v.sort_order,status:v.status==='published'&&admin()?'published':(v.status==='archived'?'archived':(v.status==='pending_review'?'pending_review':'draft')),cultural_approval_status:approve?'approved':(admin()?v.cultural_approval_status:'pending'),cultural_approval_reference:admin()?v.cultural_approval_reference||'':'',cultural_approval_notes:admin()?v.cultural_approval_notes||'':'',cultural_approved_by:approve?user.data.user.id:null,cultural_approved_at:approve?new Date().toISOString():null};
+ if(!id)data.slug=slugify(data.title);
  const client=requireSupabase(),r=id?await client.from('products').update(data).eq('id',id).select().single():await client.from('products').insert(data).select().single();
  if(r.error){toast(errorText(r.error));return;}
  const file=$('#product-photo')?.files?.[0];let uploadFailure='';if(file){try{await uploadProductPhoto(r.data.id,file,data.image_alt||data.title);}catch(err){uploadFailure=errorText(err);}}
@@ -508,7 +509,13 @@ root.addEventListener('click',async e=>{
   if(action==='toggle-nav')$('#admin-sidebar').classList.toggle('open');
   if(action==='retry')loadModule().catch(showError);
   if(action==='import-local-photos')$('#local-photo-folder')?.click();
-  if(action==='new-product'){if(!state.categories.length)state.categories=await rows('categories');await productForm();}
+  if(action==='new-product'){
+   if(state.module!=='products'){
+    state.module='products';
+    await shell();
+   }
+   if(state.module==='products'&&$('#product-form-host'))await productForm();
+  }
   if(action==='edit-product')await productForm(state.products.find(p=>p.id===id));
   if(action==='product-page'){state.productPage=Math.max(0,state.productPage+Number(value));drawProductTable();}
   if(action==='close-form'){if(state.productDirty&&!confirm('Descartar as alterações não salvas do produto?'))return;state.productDirty=false;$('#product-form-host').replaceChildren();}
