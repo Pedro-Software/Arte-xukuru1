@@ -28,7 +28,8 @@ with section_seed(page_slug,section_key,section_type,sort_order,fields) as (valu
   'home.hero.tag','🌿 Serra do Ororubá · Pesqueira, PE',
   'home.hero.title.prefix','Arte Indígena Viva do','home.hero.title.name','Povo Xukuru',
   'home.hero.description','Peças únicas criadas nas aldeias da Serra do Ororubá — cerâmica, trançados, biojoias e muito mais. Cada compra fortalece diretamente as famílias artesãs e a soberania cultural do povo Xukuru do Nordeste brasileiro.',
-  'home.hero.catalog_cta','🛒 Explorar Catálogo','home.hero.history_cta','📖 Nossa História')),
+  'home.hero.catalog_cta','🛒 Explorar Catálogo','home.hero.history_cta','📖 Nossa História',
+  'home.hero.image','')),
  ('home','home.trust','trust_bar',20,jsonb_build_object(
   'home.trust.title.1','100% Artesanato Genuíno','home.trust.text.1','Peças únicas das mãos dos artesãos Xukuru',
   'home.trust.title.2','Comércio Justo e Direto','home.trust.text.2','80% do valor vai direto ao artesão',
