@@ -7,11 +7,12 @@ import { fileURLToPath } from 'node:url';
 
 vi.mock('../assets/js/lib/supabaseClient.js', () => ({ requireSupabase: vi.fn() }));
 
-it('usa a capa publicada do CMS em produtos legados e ignora fotos privadas', async () => {
+it('usa fotos públicas do CMS e mantém a foto local quando só há rascunhos', async () => {
   const products = [
     { id: 'ceramica', legacy_id: 1 },
     { id: 'colar', legacy_id: 2, image_alt: 'Colar artesanal' },
-    { id: 'sabonete', legacy_id: 3 }
+    { id: 'sabonete', legacy_id: 3, slug: 'sabonete-de-aroeira' },
+    { id: 'sem-foto' }
   ];
   const images = [
     { product_id: 'ceramica', storage_bucket: 'xukuru-public', storage_path: 'ceramica/frente.jpg' },
@@ -38,6 +39,7 @@ it('usa a capa publicada do CMS em produtos legados e ignora fotos privadas', as
   });
 
   const { products: catalog } = await fetchPublicCatalog();
+  const soapFallback = getProductPhoto('sabonete-de-aroeira');
 
   expect(imagesQuery.eq).toHaveBeenCalledWith('storage_bucket', 'xukuru-public');
   expect(storageFrom).toHaveBeenCalledWith('xukuru-public');
@@ -48,7 +50,8 @@ it('usa a capa publicada do CMS em produtos legados e ignora fotos privadas', as
       gallery: [baseUrl + 'ceramica/capa.jpg', baseUrl + 'ceramica/frente.jpg']
     },
     { id: 'colar', image: baseUrl + 'colar/frente.jpg', imageAlt: 'Colar artesanal' },
-    { id: 'sabonete', image: '', gallery: [] }
+    { id: 'sabonete', image: soapFallback.url, imageAlt: soapFallback.alt, gallery: [soapFallback.url] },
+    { id: 'sem-foto', image: '', gallery: [] }
   ]);
 });
 
@@ -71,14 +74,17 @@ it('associa cada produto à foto local correta e inclui somente arquivos existen
   expect(getProductPhoto('pomada-anti-inflamatoria-e-analgesica')).toEqual(getProductPhoto('pomada-jeti-radya'));
 });
 
-it('usa a foto nova sem misturar a galeria antiga e preserva dados e UUID do Supabase', async () => {
+it('prioriza a capa e a galeria do painel para o sabonete e preserva os dados do catálogo', async () => {
   const product = {
-    id: '30f3777b-4936-458e-86c0-827bc9dbf1e4', slug: 'pomada-jeti-radya',
-    title: 'Pomada — 80 g', price: '35.00', stock: 8, legacy_id: 5
+    id: '30f3777b-4936-458e-86c0-827bc9dbf1e4', slug: 'sabonete-de-aroeira',
+    title: 'Sabonete de aroeira', price: '15.00', stock: 5, legacy_id: 3
   };
   const data = {
     public_products: [product], public_categories: [],
-    public_product_images: [{ product_id: product.id, storage_path: 'pomada/antiga.jpg', is_cover: true }]
+    public_product_images: [
+      { product_id: product.id, storage_bucket: 'xukuru-public', storage_path: 'sabonete/verso.jpg' },
+      { product_id: product.id, storage_bucket: 'xukuru-public', storage_path: 'sabonete/capa.jpg', is_cover: true, alt_text: 'Foto da embalagem atual' }
+    ]
   };
   requireSupabase.mockReturnValue({
     from: table => {
@@ -89,9 +95,9 @@ it('usa a foto nova sem misturar a galeria antiga e preserva dados e UUID do Sup
     storage: { from: () => ({ getPublicUrl: path => ({ data: { publicUrl: 'https://example.com/' + path } }) }) }
   });
   const { products } = await fetchPublicCatalog();
-  const photo = getProductPhoto(product.slug);
   expect(products).toMatchObject([{
-    id: product.id, legacyId: 5, title: product.title, price: 35, stock: 8,
-    image: photo.url, imageAlt: photo.alt, gallery: [photo.url]
+    id: product.id, legacyId: 3, title: product.title, price: 15, stock: 5,
+    image: 'https://example.com/sabonete/capa.jpg', imageAlt: 'Foto da embalagem atual',
+    gallery: ['https://example.com/sabonete/capa.jpg', 'https://example.com/sabonete/verso.jpg']
   }]);
 });

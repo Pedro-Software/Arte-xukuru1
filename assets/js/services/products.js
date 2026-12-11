@@ -22,7 +22,7 @@ export async function fetchPublicCatalog() {
   const products = (productsResult.data || []).map(row => {
     const gallery = imageGroups.get(row.id) || [];
     const cover = gallery.find(image => image.is_cover) || gallery[0];
-    const localPhoto = getProductPhoto(row.slug);
+    const localPhoto = cover ? undefined : getProductPhoto(row.slug);
     return {
       id: row.id,
       legacyId: row.legacy_id,
@@ -33,9 +33,9 @@ export async function fetchPublicCatalog() {
       featured: Boolean(row.featured),
       artisan: row.artisan || 'Não informado',
       village: row.village || 'Não informado',
-      image: localPhoto?.url || cover?.url || '',
-      imageAlt: localPhoto?.alt || cover?.alt_text || row.image_alt || row.title,
-      gallery: localPhoto ? [localPhoto.url] : cover ? [cover.url, ...gallery.filter(image => image !== cover).map(image => image.url)] : [],
+      image: cover?.url || localPhoto?.url || '',
+      imageAlt: cover?.alt_text || localPhoto?.alt || row.image_alt || row.title,
+      gallery: cover ? [cover.url, ...gallery.filter(image => image !== cover).map(image => image.url)] : localPhoto ? [localPhoto.url] : [],
       materials: row.materials || 'Não informado',
       description: row.description || row.short_description || '',
       dimensions: row.dimensions || 'Não informadas',

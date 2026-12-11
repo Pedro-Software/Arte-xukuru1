@@ -22,7 +22,7 @@ O painel exige conta criada em Authentication e papel ativo na tabela `admin_use
 
 ## Catálogo de seis produtos
 
-A branch `codex/catalogo-fotos-produtos` vincula as fotos de `imgs/` por slug em `assets/js/services/productPhotos.js`. Elas são incluídas no build e usadas nos cartões, detalhes e sacola. Para esses seis slugs, as fotos locais têm prioridade sobre imagens antigas no Storage. Os demais produtos continuam usando fotos publicadas no CMS. Dados, UUIDs, estoque e regras de publicação continuam vindo do Supabase.
+A vitrine usa as fotos publicadas no painel. A capa escolhida aparece nos cartões, detalhes e sacola, e a galeria reúne as fotos publicadas do produto. Para os seis produtos com fotos incluídas em `imgs/`, a imagem local aparece quando o produto ainda não tem foto publicada no Supabase.
 
 | Produto | Conteúdo | Preço | Estoque de teste |
 | --- | --- | --- | --- |
